@@ -16,22 +16,45 @@ const DELIVERY_DAYS: Record<string, number> = {
   karbala: 3,
 };
 
-const DEFAULT_DAYS = 2;
+// Other spellings customers type, and the city each one means.
+const OTHER_SPELLINGS = new Map([
+  ["arbil", "erbil"],
+  ["hewler", "erbil"],
+  ["hawler", "erbil"],
+  ["dohuk", "duhok"],
+  ["dahuk", "duhok"],
+  ["sulaimani", "sulaymaniyah"],
+  ["sulaimaniyah", "sulaymaniyah"],
+  ["slemani", "sulaymaniyah"],
+  ["basrah", "basra"],
+  ["kerbala", "karbala"],
+]);
+
 const FRIDAY = 5;
+const UNKNOWN_CITY_MESSAGE =
+  "We cannot give a delivery date for this city. Please check the spelling or contact support.";
+
+export class UnknownCityError extends Error {}
 
 function normaliseCity(city: string): string {
-  return city.trim().toLowerCase();
+  const name = city.trim().toLowerCase();
+  return OTHER_SPELLINGS.get(name) ?? name;
 }
 
-/** Number of delivery days for a city. */
+/** Number of delivery days for a city. Throws UnknownCityError if we do not serve it. */
 export function deliveryDaysFor(city: string): number {
-  return DELIVERY_DAYS[normaliseCity(city)] ?? DEFAULT_DAYS;
+  const name = normaliseCity(city);
+  if (!Object.hasOwn(DELIVERY_DAYS, name)) {
+    throw new UnknownCityError(`Unknown city: ${city}`);
+  }
+  return DELIVERY_DAYS[name];
 }
 
 /**
  * Returns the expected delivery date.
  * Orders placed on a Friday start counting on Saturday.
  * If the delivery date falls on a Friday, it moves to Saturday.
+ * Throws UnknownCityError if we do not serve the city.
  */
 export function estimateDelivery(city: string, orderedAt: Date = new Date()): Date {
   const result = new Date(orderedAt);
@@ -51,9 +74,19 @@ export function estimateDelivery(city: string, orderedAt: Date = new Date()): Da
   return result;
 }
 
-/** Text shown on the checkout page, e.g. "Arrives on Sunday 15 November". */
+/**
+ * Text shown on the checkout page, e.g. "Arrives on Sunday 15 November".
+ * For a city we do not serve, the text gives no date.
+ */
 export function deliveryMessage(city: string, orderedAt: Date = new Date()): string {
-  const date = estimateDelivery(city, orderedAt);
+  let date: Date;
+  try {
+    date = estimateDelivery(city, orderedAt);
+  } catch (error) {
+    if (error instanceof UnknownCityError) return UNKNOWN_CITY_MESSAGE;
+    throw error;
+  }
+
   const formatted = date.toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
