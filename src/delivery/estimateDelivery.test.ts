@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { deliveryDaysFor, deliveryMessage, estimateDelivery } from "./estimateDelivery";
+import {
+  deliveryDaysFor,
+  deliveryMessage,
+  estimateDelivery,
+  UnknownCityError,
+} from "./estimateDelivery";
 
 // Times are written in UTC. Iraq is UTC+3, so 09:00 UTC is 12:00 noon in Erbil.
 
@@ -28,6 +33,36 @@ describe("estimateDelivery", () => {
   // a city that is not in the list, or an order placed late at night
   // in Erbil.
   // ---------------------------------------------------------------
+  it.each(["Hilla", "", "   ", "constructor"])("rejects the unknown city %j", (city) => {
+    expect(() => deliveryDaysFor(city)).toThrow(UnknownCityError);
+    expect(() => estimateDelivery(city)).toThrow(UnknownCityError);
+  });
+
+  it("names the unknown city as typed", () => {
+    expect(() => deliveryDaysFor(" HILLA ")).toThrow(" HILLA ");
+    expect(() => estimateDelivery(" HILLA ")).toThrow(" HILLA ");
+  });
+
+  it.each([
+    ["Erbil", 1],
+    ["Duhok", 2],
+    ["Sulaymaniyah", 2],
+    ["Kirkuk", 2],
+    ["Mosul", 2],
+    ["Baghdad", 2],
+    ["Basra", 3],
+    ["Najaf", 3],
+    ["Karbala", 3],
+  ])("delivers to %s in %i day(s)", (city, days) => {
+    expect(deliveryDaysFor(city)).toBe(days);
+  });
+
+  it.each(["Hilla", ""])("gives no delivery date at checkout for %j", (city) => {
+    expect(deliveryMessage(city)).toBe(
+      "We cannot give a delivery date for this city. Please check the spelling or contact support."
+    );
+  });
+
   it.todo("my unusual input 1");
   it.todo("my unusual input 2");
   it.todo("my unusual input 3");
