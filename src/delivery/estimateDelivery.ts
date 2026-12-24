@@ -16,6 +16,20 @@ const DELIVERY_DAYS: Record<string, number> = {
   karbala: 3,
 };
 
+// Other spellings customers type, and the city each one means.
+const OTHER_SPELLINGS = new Map([
+  ["arbil", "erbil"],
+  ["hewler", "erbil"],
+  ["hawler", "erbil"],
+  ["dohuk", "duhok"],
+  ["dahuk", "duhok"],
+  ["sulaimani", "sulaymaniyah"],
+  ["sulaimaniyah", "sulaymaniyah"],
+  ["slemani", "sulaymaniyah"],
+  ["basrah", "basra"],
+  ["kerbala", "karbala"],
+]);
+
 const FRIDAY = 5;
 const UNKNOWN_CITY_MESSAGE =
   "We cannot give a delivery date for this city. Please check the spelling or contact support.";
@@ -23,7 +37,8 @@ const UNKNOWN_CITY_MESSAGE =
 export class UnknownCityError extends Error {}
 
 function normaliseCity(city: string): string {
-  return city.trim().toLowerCase();
+  const name = city.trim().toLowerCase();
+  return OTHER_SPELLINGS.get(name) ?? name;
 }
 
 /** Number of delivery days for a city. Throws UnknownCityError if we do not serve it. */

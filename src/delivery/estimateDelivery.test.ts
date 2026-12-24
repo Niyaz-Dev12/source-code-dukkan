@@ -63,6 +63,31 @@ describe("estimateDelivery", () => {
     );
   });
 
+  it.each([
+    ["Arbil", 1],
+    ["Hewler", 1],
+    ["Hawler", 1],
+    ["Dohuk", 2],
+    ["Dahuk", 2],
+    ["Sulaimani", 2],
+    ["Sulaimaniyah", 2],
+    ["Slemani", 2],
+    ["Basrah", 3],
+    ["Kerbala", 3],
+    [" HEWLER ", 1],
+  ])("accepts the other spelling %j as %i day(s)", (city, days) => {
+    expect(deliveryDaysFor(city)).toBe(days);
+  });
+
+  it("gives Hewler the same checkout text as Erbil", () => {
+    const mondayNoon = new Date("2026-11-16T09:00:00Z"); // Monday
+    expect(deliveryMessage("Hewler", mondayNoon)).toBe("Arrives on Tuesday 17 November");
+  });
+
+  it("does not guess from a similar spelling", () => {
+    expect(() => deliveryDaysFor("Erbill")).toThrow(UnknownCityError);
+  });
+
   it.todo("my unusual input 1");
   it.todo("my unusual input 2");
   it.todo("my unusual input 3");
