@@ -10,7 +10,7 @@ Customers only see a delivery date for a city we deliver to. Today a customer in
 
 ## Behaviour
 - `deliveryDaysFor` and `estimateDelivery` throw `UnknownCityError` for any other city, and for an empty one. The error message includes the city as typed.
-- `deliveryMessage` does not throw for an unknown city. It returns: "We cannot give a delivery date for this city. Please check the spelling or contact support."
+- `deliveryMessage` does not throw for an unknown or empty city. It returns: "We cannot give a delivery date for this city. Please check the spelling or contact support."
 - Other spellings give the same result as the main name, with any capital letters and with spaces around them:
 
 | Customer types | City |
