@@ -1,0 +1,16 @@
+id: no-silent-catch
+language: typescript
+severity: error
+message: This catch hides the error. Handle it, throw it again, or tell the caller. A comment is not enough.
+files: ["src/**"]
+ignores: ["src/**/*.test.ts"]
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    kind: statement_block
+    not:
+      has:
+        not:
+          kind: comment
+        pattern: $STATEMENT

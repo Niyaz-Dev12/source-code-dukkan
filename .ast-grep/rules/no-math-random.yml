@@ -1,0 +1,7 @@
+id: no-math-random
+language: typescript
+severity: error
+message: Math.random() can be guessed. Use randomInt or randomUUID from node:crypto for codes, tokens and ids.
+files: ["src/**"]
+rule:
+  pattern: Math.random($$$)
