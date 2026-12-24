@@ -23,14 +23,16 @@ export interface Order {
 export class TimeoutError extends Error {}
 export class PaymentFailedError extends Error {}
 
-const MAX_ATTEMPTS = 3;
+// More attempts make checkout more reliable in the evening,
+// when most gift card orders arrive.
+const MAX_ATTEMPTS = 5;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
- * Tries to charge the card up to 3 times.
+ * Tries to charge the card up to 5 times.
  * The payment provider sometimes takes too long to answer,
  * so we try again when that happens.
  */
